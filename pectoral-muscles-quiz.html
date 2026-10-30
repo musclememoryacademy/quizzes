@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chest Wall Muscles Quiz — Muscle Memory Academy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #0a0f1e; color: #e8e0d0; min-height: 100vh; }
+  .header { background: #002244; border-bottom: 3px solid #FFD700; padding: 1.5rem 2rem; text-align: center; }
+  .header-skull { font-size: 2rem; margin-bottom: 0.25rem; }
+  .header h1 { font-size: 1.1rem; font-weight: 700; color: #FFD700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .header p { font-size: 0.8rem; color: #a0b4cc; font-style: italic; }
+  .container { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .progress-bar { background: #1a2a3a; border-radius: 99px; height: 6px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: #FFD700; border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-size: 0.75rem; color: #6a84a0; text-align: right; margin-top: -1.4rem; margin-bottom: 1.6rem; font-family: Arial, sans-serif; }
+  .question-card { background: #0e1826; border: 1px solid #1e3050; border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+  .question-tag { font-size: 0.7rem; font-family: Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.1em; color: #FFD700; margin-bottom: 0.75rem; }
+  .question-text { font-size: 1.1rem; line-height: 1.6; color: #e8e0d0; margin-bottom: 1.5rem; }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option { background: #0a1420; border: 1px solid #1e3050; border-radius: 8px; padding: 0.85rem 1.1rem; cursor: pointer; display: flex; align-items: flex-start; gap: 0.75rem; transition: border-color 0.15s, background 0.15s; font-size: 0.95rem; line-height: 1.5; color: #c8d8e8; text-align: left; width: 100%; font-family: Georgia, serif; }
+  .option:hover:not(.disabled) { border-color: #FFD700; background: #111e2e; }
+  .option.correct { border-color: #4caf50; background: #0a2010; color: #a8e0a8; }
+  .option.wrong { border-color: #e53935; background: #200a0a; color: #e8a0a0; }
+  .option.reveal-correct { border-color: #4caf50; background: #0a2010; color: #a8e0a8; }
+  .option.disabled { cursor: default; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #1e3050; font-size: 0.75rem; font-family: Arial, sans-serif; font-weight: 700; color: #6a84a0; flex-shrink: 0; margin-top: 1px; transition: background 0.15s, color 0.15s; }
+  .option.correct .option-letter { background: #4caf50; color: #fff; }
+  .option.wrong .option-letter { background: #e53935; color: #fff; }
+  .option.reveal-correct .option-letter { background: #4caf50; color: #fff; }
+  .option.selected:not(.correct):not(.wrong) .option-letter { background: #FFD700; color: #002244; }
+  .explanation { display: none; margin-top: 1rem; padding: 1rem 1.1rem; background: #0a1c10; border-left: 3px solid #4caf50; border-radius: 0 8px 8px 0; font-size: 0.88rem; line-height: 1.6; color: #a8d8a8; font-family: Arial, sans-serif; }
+  .explanation.wrong-exp { background: #1c0a0a; border-left-color: #e53935; color: #e8a0a0; }
+  .explanation strong { font-family: Georgia, serif; font-weight: normal; color: #FFD700; }
+  .nav { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+  .btn { background: #002244; border: 1px solid #FFD700; color: #FFD700; padding: 0.65rem 1.4rem; border-radius: 8px; font-size: 0.9rem; font-family: Georgia, serif; cursor: pointer; transition: background 0.15s; letter-spacing: 0.03em; }
+  .btn:hover { background: #003366; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn-primary { background: #FFD700; color: #002244; font-weight: 700; }
+  .btn-primary:hover { background: #ffe033; }
+  .results { display: none; text-align: center; padding: 2rem 0; }
+  .results-skull { font-size: 3rem; margin-bottom: 1rem; }
+  .results h2 { font-size: 1.5rem; color: #FFD700; margin-bottom: 0.5rem; }
+  .score-display { font-size: 3.5rem; font-weight: 700; color: #FFD700; margin: 1rem 0; }
+  .score-label { font-size: 0.9rem; color: #6a84a0; font-family: Arial, sans-serif; margin-bottom: 1.5rem; }
+  .score-msg { font-size: 1rem; color: #c8d8e8; line-height: 1.7; max-width: 500px; margin: 0 auto 2rem; font-family: Arial, sans-serif; }
+  .mnemonic-reminder { background: #002244; border: 2px solid #FFD700; border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .mnemonic-reminder p { font-size: 0.95rem; color: #FFD700; margin-bottom: 0.35rem; text-align: center; }
+  .mnemonic-reminder .sub { font-size: 0.75rem; color: #a0b4cc; font-family: Arial, sans-serif; text-align: center; margin-bottom: 0.5rem; }
+  .result-breakdown { background: #0e1826; border: 1px solid #1e3050; border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0; text-align: left; }
+  .result-breakdown h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: #FFD700; font-family: Arial, sans-serif; margin-bottom: 1rem; }
+  .result-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #1e3050; font-size: 0.85rem; font-family: Arial, sans-serif; line-height: 1.5; }
+  .result-row:last-child { border-bottom: none; }
+  .result-icon { font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+  .result-q { color: #c8d8e8; flex: 1; }
+  .result-a { color: #6a84a0; font-size: 0.8rem; margin-top: 2px; }
+  .result-a.correct-a { color: #4caf50; }
+  .footer-note { font-size: 0.78rem; color: #3a5060; font-family: Arial, sans-serif; text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1e3050; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-skull">💀</div>
+  <h1>Muscle Memory Academy</h1>
+  <p>The Chest Wall Muscles — Retrieval Quiz</p>
+</div>
+<div class="container">
+  <div id="quiz-section">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label">Question 1 of 12</div>
+    <div class="question-card">
+      <div class="question-tag" id="question-tag"></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="prevQ()" disabled>← Previous</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+    </div>
+  </div>
+  <div class="results" id="results-section">
+    <div class="results-skull" id="results-skull">💀</div>
+    <h2>Quiz complete</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="score-msg" id="score-msg"></div>
+    <div class="mnemonic-reminder">
+      <p>"Ribs below, shoulder above"</p>
+      <div class="sub">Pectoralis major, pectoralis minor, subclavius, and serratus anterior: each anchored to the chest wall, each reaching up to the shoulder girdle or arm</div>
+      <p>"Name the muscle, name the nerve"</p>
+      <div class="sub">Big muscle, both nerves; minor, medial. Nerve to subclavius. Long muscle on the thorax, long thoracic nerve (SALT)</div>
+      <p>"A tear, a traffic jam, and a wing"</p>
+      <div class="sub">Pec major tendon rupture, pec minor and thoracic outlet syndrome, serratus anterior and the winged scapula</div>
+    </div>
+    <div class="result-breakdown">
+      <h3>Question by question</h3>
+      <div id="result-rows"></div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()" style="margin-top:1rem;">Retake quiz</button>
+  </div>
+  <div class="footer-note">
+    Muscle Memory Academy &mdash; Where anatomy sticks.<br>
+    Complete this quiz within an hour of watching the video for best retention.
+  </div>
+</div>
+<script>
+// Answer distribution: C A D B D B A C B C A D = A×3 B×3 C×3 D×3, no consecutive repeats
+const questions = [
+  {
+    tag: "The shared idea",
+    q: "This video covers four chest wall muscles, all of which work during a pushup. Which four are they, and what do they share?",
+    options: [
+      "Four back muscles, each anchoring the shoulder blade to the spine",
+      "Four arm muscles, each running from the humerus to the forearm",
+      "Pectoralis major, pectoralis minor, subclavius, and serratus anterior: each anchored to the chest wall and reaching up to the shoulder girdle or arm",
+      "Pectoralis major, pectoralis minor, subclavius, and latissimus dorsi: each anchored to the spine and reaching down to the pelvis"
+    ],
+    correct: 2,
+    exp: "<strong>Ribs below, shoulder above.</strong> The chest wall is the anchor, and these four muscles tie the shoulder to it. Pec major drives the press, serratus anterior holds the shoulder blade flat against the ribs, and pec minor and subclavius steady the scapula and clavicle."
+  },
+  {
+    tag: "Pec major attachments",
+    q: "Where does pectoralis major attach?",
+    options: [
+      "Medial half of the clavicle (clavicular head) plus the sternum and costal cartilages of the true ribs, 1 to 7 (sternocostal head), inserting on the lateral lip of the intertubercular groove",
+      "Lateral half of the clavicle plus ribs 3 to 5, inserting on the coracoid process",
+      "Medial half of the clavicle plus the sternum and ribs 1 to 8, inserting on the medial lip of the intertubercular groove",
+      "The first rib and the clavicle, inserting on the floor of the intertubercular groove"
+    ],
+    correct: 0,
+    exp: "<strong>Two heads, one flat tendon.</strong> \"A true fan\": a fan-shaped muscle on the true ribs, 1 to 7 (textbooks vary, and some give the upper six cartilages). Both heads converge on the lateral lip of the groove."
+  },
+  {
+    tag: "The groove",
+    q: "In the \"lady between two Majors\" mnemonic, who is the lady and where does she attach?",
+    options: [
+      "Pectoralis major, in the floor of the intertubercular groove",
+      "Teres major, on the lateral lip of the intertubercular groove",
+      "Pectoralis minor, on the medial lip of the intertubercular groove",
+      "Latissimus dorsi, in the floor of the groove between pec major on the lateral lip and teres major on the medial lip"
+    ],
+    correct: 3,
+    exp: "<strong>Lateral lip, floor, medial lip.</strong> Pec major takes the lateral lip, latissimus dorsi (the lady) stands in the floor, and teres major takes the medial lip."
+  },
+  {
+    tag: "The twisted tendon",
+    q: "What is unusual about the pectoralis major tendon, and what does its lower border form?",
+    options: [
+      "It is a single thin layer that runs straight to the humerus and forms the posterior axillary fold",
+      "It is two layers thick and its fibres twist, so the clavicular fibres insert lowest and the sternocostal fibres highest; its lower border forms the anterior axillary fold",
+      "It is two layers thick and its fibres twist, so the sternocostal fibres insert lowest; its lower border forms the posterior axillary fold",
+      "It splits in two, with one half inserting on the coracoid process and one on the humerus"
+    ],
+    correct: 1,
+    exp: "<strong>Like a towel being wrung out.</strong> The fibres insert in the reverse order from where they began, and the lower edge of that tendon is the front wall of the armpit."
+  },
+  {
+    tag: "Pec major actions",
+    q: "What do the two heads of pectoralis major do, together and separately?",
+    options: [
+      "Together they abduct and laterally rotate the humerus; the clavicular head extends the arm and the sternocostal head flexes it",
+      "Together they adduct and laterally rotate the humerus; both heads flex the arm",
+      "Together they abduct the humerus; the upper head lowers the arm and the lower head lifts it",
+      "Together they adduct and medially rotate the humerus; the clavicular head flexes the arm and the sternocostal head extends a flexed arm"
+    ],
+    correct: 3,
+    exp: "<strong>Upper head lifts, lower head lowers.</strong> Together, adduction and medial rotation drive you up out of the bottom of a pushup."
+  },
+  {
+    tag: "The pectoral nerves",
+    q: "Which nerves supply the two pectoral muscles?",
+    options: [
+      "Pec major takes the medial pectoral nerve only; pec minor takes both the lateral and medial",
+      "Pec major, the big one, takes both the lateral and medial pectoral nerves; pec minor takes the medial pectoral nerve only",
+      "Both muscles take only the lateral pectoral nerve",
+      "Pec major takes the long thoracic nerve; pec minor takes the nerve to subclavius"
+    ],
+    correct: 1,
+    exp: "<strong>Big muscle, both nerves. Minor, medial.</strong> Pectoral nerves for the pectoral muscles."
+  },
+  {
+    tag: "Pectoralis minor",
+    q: "Which description of pectoralis minor is correct?",
+    options: [
+      "Ribs 3 to 5 to the coracoid process, drawing the scapula forward and down; it splits the axillary artery into three parts: above, behind, and below the muscle",
+      "Ribs 1 to 8 to the medial border of the scapula, drawing the scapula backward and up",
+      "The first rib to the subclavian groove of the clavicle, drawing the clavicle down",
+      "Ribs 3 to 5 to the lateral lip of the intertubercular groove, adducting the humerus"
+    ],
+    correct: 0,
+    exp: "<strong>\"Pec\" is three letters, \"minor\" is five.</strong> Ribs 3 to 5, though some people start a rib higher or stop a rib short. The first part of the axillary artery lies above the muscle, the second behind it, the third below it."
+  },
+  {
+    tag: "Subclavius",
+    q: "Which description of subclavius is correct?",
+    options: [
+      "It runs from the coracoid process to the humerus and is supplied by the medial pectoral nerve",
+      "It runs from the scapula to the first rib and is supplied by the long thoracic nerve",
+      "It runs from the first rib to a groove on the underside of the clavicle, is supplied by the nerve to subclavius, and may cushion the vessels and brachial plexus behind a broken clavicle",
+      "It runs from the sternum to the acromion and is supplied by the lateral pectoral nerve"
+    ],
+    correct: 2,
+    exp: "<strong>Sub means under.</strong> It attaches to the bone under the clavicle, the first rib, and inserts in the subclavian groove of the clavicle. Its nerve is the easiest name in the whole video: the nerve to subclavius."
+  },
+  {
+    tag: "Serratus attachments",
+    q: "Where does serratus anterior attach, and what trick helps you remember the ribs?",
+    options: [
+      "Ribs 3 to 5 to the coracoid process; \"pec\" is 3 letters and \"minor\" is 5",
+      "Ribs 1 to 8 to the costal surface of the medial border of the scapula; \"serratus\" has eight letters, and it takes eight ribs",
+      "Ribs 1 to 7 to the lateral lip of the intertubercular groove; a true fan",
+      "Ribs 5 to 12 to the inferior angle of the scapula; \"serratus\" means broad"
+    ],
+    correct: 1,
+    exp: "<strong>Eight letters, eight ribs, eight teeth on the saw.</strong> Serratus is Latin for saw. Some textbooks add a ninth slip."
+  },
+  {
+    tag: "Serratus nerve",
+    q: "Which nerve supplies serratus anterior, and why is it so exposed?",
+    options: [
+      "The medial pectoral nerve, because it passes behind the pectoralis minor tendon",
+      "The nerve to subclavius, because it runs under the clavicle",
+      "The long thoracic nerve, which runs down the outer surface of the muscle along the side of the chest and supplies nothing else (SALT)",
+      "The lateral pectoral nerve, because it pierces the clavipectoral fascia"
+    ],
+    correct: 2,
+    exp: "<strong>Long muscle on the thorax, long thoracic nerve.</strong> SALT: Serratus Anterior, Long Thoracic. Anything that strikes, stretches, or cuts along the side of the chest can reach it."
+  },
+  {
+    tag: "Three signature failures",
+    q: "Match each muscle to its signature failure.",
+    options: [
+      "Pec major: a tear. Pec minor: a traffic jam. Serratus anterior: a wing",
+      "Pec major: a wing. Pec minor: a tear. Serratus anterior: a traffic jam",
+      "Pec major: a traffic jam. Pec minor: a wing. Serratus anterior: a tear",
+      "Pec major: a tear. Pec minor: a wing. Serratus anterior: a traffic jam"
+    ],
+    correct: 0,
+    exp: "<strong>A tear, a traffic jam, and a wing.</strong> Pec major tears at the humeral tendon (classically on the lowering phase of a bench press); a tight pec minor can squeeze the brachial plexus and vessels behind its tendon (thoracic outlet syndrome); and serratus anterior goes silent when the long thoracic nerve is injured."
+  },
+  {
+    tag: "The winged scapula",
+    q: "A patient pushes against a wall and the medial border of one scapula lifts off the ribs. What is injured, and what is the functional problem?",
+    options: [
+      "The medial pectoral nerve; the patient cannot adduct the arm",
+      "The spinal accessory nerve; the patient cannot shrug",
+      "The nerve to subclavius; the patient cannot steady the clavicle",
+      "The long thoracic nerve; serratus anterior cannot hold the scapula flat or rotate it upward, so raising the arm above shoulder height becomes a struggle"
+    ],
+    correct: 3,
+    exp: "<strong>Push the wall, see the wing.</strong> It is the pushup, standing up. Common causes include axillary lymph node dissection, mastectomy, and a blow to the side of the chest."
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('question-tag').textContent = q.tag;
+  document.getElementById('question-text').innerHTML = q.q;
+  document.getElementById('progress-label').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+  const letters = ['A','B','C','D'];
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    if (answered[current]) {
+      btn.classList.add('disabled');
+      if (i === q.correct) btn.classList.add('reveal-correct');
+      if (i === answers[current] && i !== q.correct) btn.classList.add('wrong');
+      if (i === answers[current] && i === q.correct) { btn.classList.remove('reveal-correct'); btn.classList.add('correct'); }
+    }
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${text}</span>`;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+  const exp = document.getElementById('explanation');
+  if (answered[current]) {
+    exp.style.display = 'block';
+    exp.className = 'explanation' + (answers[current] === q.correct ? '' : ' wrong-exp');
+    exp.innerHTML = q.exp;
+  } else { exp.style.display = 'none'; }
+  document.getElementById('btn-prev').disabled = current === 0;
+  const nextBtn = document.getElementById('btn-next');
+  if (current === questions.length - 1) { nextBtn.textContent = answered[current] ? 'See results →' : 'Next →'; nextBtn.disabled = !answered[current]; }
+  else { nextBtn.textContent = 'Next →'; nextBtn.disabled = !answered[current]; }
+}
+
+function selectOption(i) {
+  if (answered[current]) return;
+  answers[current] = i;
+  answered[current] = true;
+  const q = questions[current];
+  document.querySelectorAll('.option').forEach((btn, idx) => {
+    btn.classList.add('disabled');
+    if (idx === q.correct) btn.classList.add('reveal-correct');
+    if (idx === i && i !== q.correct) btn.classList.add('wrong');
+    if (idx === i && i === q.correct) { btn.classList.remove('reveal-correct'); btn.classList.add('correct'); }
+  });
+  const exp = document.getElementById('explanation');
+  exp.style.display = 'block';
+  exp.className = 'explanation' + (i === q.correct ? '' : ' wrong-exp');
+  exp.innerHTML = q.exp;
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.disabled = false;
+  if (current === questions.length - 1) nextBtn.textContent = 'See results →';
+}
+
+function nextQ() {
+  if (current === questions.length - 1) { showResults(); return; }
+  current++; renderQuestion();
+}
+function prevQ() { if (current === 0) return; current--; renderQuestion(); }
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  const score = answers.filter((a, i) => a === questions[i].correct).length;
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('score-label').textContent = `${pct}% correct`;
+  let msg, skull;
+  if (pct === 100) { msg = "Perfect score. Four muscles, one chest wall, every nerve named, and all three signature failures accounted for. Max would call this the expected outcome."; skull = "💀🏆"; }
+  else if (pct >= 75) { msg = "Strong result. Review the questions you missed, find the matching muscle, then retake. Name the muscle, name the nerve, and the rest follows."; skull = "💀✓"; }
+  else if (pct >= 50) { msg = "Good foundation. Go back to the muscles you missed and re-watch, then retake immediately. Ribs below, shoulder above is a lot easier to hold onto once each muscle has its own story."; skull = "💀"; }
+  else { msg = "Re-watch the full video. Four muscles, one chest wall, and a pushup to tie them together are worth rebuilding before you move on."; skull = "💀"; }
+  document.getElementById('results-skull').textContent = skull;
+  document.getElementById('score-msg').textContent = msg;
+  const rows = document.getElementById('result-rows');
+  rows.innerHTML = '';
+  questions.forEach((q, i) => {
+    const correct = answers[i] === q.correct;
+    const div = document.createElement('div');
+    div.className = 'result-row';
+    const qText = q.q.replace(/<[^>]+>/g, '');
+    const shortQ = qText.length > 80 ? qText.slice(0, 80) + '…' : qText;
+    const correctText = q.options[q.correct];
+    const shortA = correctText.length > 70 ? correctText.slice(0, 70) + '…' : correctText;
+    div.innerHTML = `<div class="result-icon">${correct ? '✓' : '✗'}</div><div><div class="result-q">${shortQ}</div><div class="result-a ${correct ? 'correct-a' : ''}">${correct ? 'Correct' : 'Correct answer: ' + shortA}</div></div>`;
+    rows.appendChild(div);
+  });
+}
+
+function restartQuiz() {
+  current = 0; answers = new Array(questions.length).fill(null); answered = new Array(questions.length).fill(false);
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+}
+renderQuestion();
+</script>
+</body>
+</html>
