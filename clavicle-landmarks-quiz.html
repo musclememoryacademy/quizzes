@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Clavicle Quiz — Muscle Memory Academy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #0a0f1e; color: #e8e0d0; min-height: 100vh; }
+  .header { background: #002244; border-bottom: 3px solid #FFD700; padding: 1.5rem 2rem; text-align: center; }
+  .header-skull { font-size: 2rem; margin-bottom: 0.25rem; }
+  .header h1 { font-size: 1.1rem; font-weight: 700; color: #FFD700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .header p { font-size: 0.8rem; color: #a0b4cc; font-style: italic; }
+  .container { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .progress-bar { background: #1a2a3a; border-radius: 99px; height: 6px; margin-bottom: 2rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: #FFD700; border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-size: 0.75rem; color: #6a84a0; text-align: right; margin-top: -1.4rem; margin-bottom: 1.6rem; font-family: Arial, sans-serif; }
+  .question-card { background: #0e1826; border: 1px solid #1e3050; border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+  .question-tag { font-size: 0.7rem; font-family: Arial, sans-serif; text-transform: uppercase; letter-spacing: 0.1em; color: #FFD700; margin-bottom: 0.75rem; }
+  .question-text { font-size: 1.1rem; line-height: 1.6; color: #e8e0d0; margin-bottom: 1.5rem; }
+  .options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .option { background: #0a1420; border: 1px solid #1e3050; border-radius: 8px; padding: 0.85rem 1.1rem; cursor: pointer; display: flex; align-items: flex-start; gap: 0.75rem; transition: border-color 0.15s, background 0.15s; font-size: 0.95rem; line-height: 1.5; color: #c8d8e8; text-align: left; width: 100%; font-family: Georgia, serif; }
+  .option:hover:not(.disabled) { border-color: #FFD700; background: #111e2e; }
+  .option.correct { border-color: #4caf50; background: #0a2010; color: #a8e0a8; }
+  .option.wrong { border-color: #e53935; background: #200a0a; color: #e8a0a0; }
+  .option.reveal-correct { border-color: #4caf50; background: #0a2010; color: #a8e0a8; }
+  .option.disabled { cursor: default; }
+  .option-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #1e3050; font-size: 0.75rem; font-family: Arial, sans-serif; font-weight: 700; color: #6a84a0; flex-shrink: 0; margin-top: 1px; transition: background 0.15s, color 0.15s; }
+  .option.correct .option-letter { background: #4caf50; color: #fff; }
+  .option.wrong .option-letter { background: #e53935; color: #fff; }
+  .option.reveal-correct .option-letter { background: #4caf50; color: #fff; }
+  .option.selected:not(.correct):not(.wrong) .option-letter { background: #FFD700; color: #002244; }
+  .explanation { display: none; margin-top: 1rem; padding: 1rem 1.1rem; background: #0a1c10; border-left: 3px solid #4caf50; border-radius: 0 8px 8px 0; font-size: 0.88rem; line-height: 1.6; color: #a8d8a8; font-family: Arial, sans-serif; }
+  .explanation.wrong-exp { background: #1c0a0a; border-left-color: #e53935; color: #e8a0a0; }
+  .explanation strong { font-family: Georgia, serif; font-weight: normal; color: #FFD700; }
+  .nav { display: flex; gap: 1rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+  .btn { background: #002244; border: 1px solid #FFD700; color: #FFD700; padding: 0.65rem 1.4rem; border-radius: 8px; font-size: 0.9rem; font-family: Georgia, serif; cursor: pointer; transition: background 0.15s; letter-spacing: 0.03em; }
+  .btn:hover { background: #003366; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn-primary { background: #FFD700; color: #002244; font-weight: 700; }
+  .btn-primary:hover { background: #ffe033; }
+  .results { display: none; text-align: center; padding: 2rem 0; }
+  .results-skull { font-size: 3rem; margin-bottom: 1rem; }
+  .results h2 { font-size: 1.5rem; color: #FFD700; margin-bottom: 0.5rem; }
+  .score-display { font-size: 3.5rem; font-weight: 700; color: #FFD700; margin: 1rem 0; }
+  .score-label { font-size: 0.9rem; color: #6a84a0; font-family: Arial, sans-serif; margin-bottom: 1.5rem; }
+  .score-msg { font-size: 1rem; color: #c8d8e8; line-height: 1.7; max-width: 500px; margin: 0 auto 2rem; font-family: Arial, sans-serif; }
+  .mnemonic-reminder { background: #002244; border: 2px solid #FFD700; border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .mnemonic-reminder p { font-size: 0.95rem; color: #FFD700; margin-bottom: 0.35rem; text-align: center; }
+  .mnemonic-reminder .sub { font-size: 0.75rem; color: #a0b4cc; font-family: Arial, sans-serif; text-align: center; margin-bottom: 0.5rem; }
+  .result-breakdown { background: #0e1826; border: 1px solid #1e3050; border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0; text-align: left; }
+  .result-breakdown h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: #FFD700; font-family: Arial, sans-serif; margin-bottom: 1rem; }
+  .result-row { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid #1e3050; font-size: 0.85rem; font-family: Arial, sans-serif; line-height: 1.5; }
+  .result-row:last-child { border-bottom: none; }
+  .result-icon { font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+  .result-q { color: #c8d8e8; flex: 1; }
+  .result-a { color: #6a84a0; font-size: 0.8rem; margin-top: 2px; }
+  .result-a.correct-a { color: #4caf50; }
+  .footer-note { font-size: 0.78rem; color: #3a5060; font-family: Arial, sans-serif; text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1e3050; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-skull">💀</div>
+  <h1>Muscle Memory Academy</h1>
+  <p>The Clavicle: Landmarks, Muscles and Joints — Retrieval Quiz</p>
+</div>
+<div class="container">
+  <div id="quiz-section">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="progress-label" id="progress-label">Question 1 of 12</div>
+    <div class="question-card">
+      <div class="question-tag" id="question-tag"></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="options" id="options"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="prevQ()" disabled>← Previous</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>Next →</button>
+    </div>
+  </div>
+  <div class="results" id="results-section">
+    <div class="results-skull" id="results-skull">💀</div>
+    <h2>Quiz complete</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="score-msg" id="score-msg"></div>
+    <div class="mnemonic-reminder">
+      <p>"One key, one S-curve, six muscles, two joints"</p>
+      <div class="sub">Medial bulges, lateral hollows: a strut holding the shoulder out from the chest. Sternal end: SCM and sternohyoid, "sterno-muscles at the sternal end." Shaft: pectoralis major in front, subclavius below. Acromial end: deltoid in front, trapezius behind, D before T</div>
+      <p>"Front, back, across, down"</p>
+      <div class="sub">The four sternoclavicular ligaments: anterior SC, posterior SC, interclavicular, costoclavicular (the strongest). Saddle joint like the thumb's, but it moves like a ball and socket</div>
+      <p>"Medial to lateral is alphabetical: conoid, then trapezoid"</p>
+      <div class="sub">The coracoclavicular ligaments hang the shoulder from the clavicle: the cone-shaped conoid to its tubercle near the back, the flat trapezoid to its line just lateral. When the bone breaks, neck lifts, arm drops. A separation is the AC joint, a dislocation is the glenohumeral joint</div>
+    </div>
+    <div class="result-breakdown">
+      <h3>Question by question</h3>
+      <div id="result-rows"></div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()" style="margin-top:1rem;">Retake quiz</button>
+  </div>
+  <div class="footer-note">
+    Muscle Memory Academy &mdash; Where anatomy sticks.<br>
+    Complete this quiz within an hour of watching the video for best retention.
+  </div>
+</div>
+<script>
+// Answer distribution: B D A C B A D C A D C B = A×3 B×3 C×3 D×3, no consecutive repeats
+const questions = [
+  {
+    tag: "The shape",
+    q: "Viewed from above, what is the shape of the clavicle, and what job does that shape do?",
+    options: [
+      "A straight rod with no curves at all, slim along its whole length, whose job is to hold the scapula flat against the rib cage and keep the shoulder tight to the chest",
+      "A shallow S: the medial two-thirds bulge forward and the lateral third hollows forward, a strut that holds the shoulder out from the chest and carries force from the arm to the trunk",
+      "A shallow S: the medial two-thirds hollow forward and the lateral third bulges forward, a strut that pulls the shoulder in toward the chest and carries force from the trunk to the arm",
+      "A single smooth arc bulging backward along its whole length, a brace that locks the scapula against the ribs and carries force from the trunk to the arm"
+    ],
+    correct: 1,
+    exp: "<strong>Medial bulges, lateral hollows.</strong> The clavicle lies almost horizontally from the sternum to the acromion, both ends are wider and flatter than the slim, tubular middle, and the whole bone works as a strut. Its name means little key."
+  },
+  {
+    tag: "The sternoclavicular joint",
+    q: "Which description of the sternoclavicular joint is correct?",
+    options: [
+      "A plane synovial joint between the clavicle and the acromion, with no disc inside it, and the only joint that connects the upper limb to the axial skeleton, found at the top of the shoulder",
+      "A ball-and-socket joint between the clavicle and the manubrium, divided by a disc into two cavities, and one of several joints connecting the upper limb to the axial skeleton, much like the shoulder joint itself",
+      "A hinge joint between the clavicle and the first rib, with no disc inside it, and the strongest joint connecting the shoulder girdle to the scapula and the arm, found at the base of the neck",
+      "A saddle-shaped joint between the sternal end and the manubrium, divided by a fibrocartilage disc into two cavities, and the only joint that connects the upper limb to the axial skeleton"
+    ],
+    correct: 3,
+    exp: "<strong>The only joint to the axial skeleton.</strong> You handle a key with your thumb, and the thumb's carpometacarpal joint is the only other saddle joint most textbooks name. It moves like a ball and socket: elevation and depression, forward and back, and rotation along the long axis. The disc attaches above to the clavicle and below to the first costal cartilage, and stops the clavicle driving inward."
+  },
+  {
+    tag: "Front, back, across, down",
+    q: "Which four ligaments hold the sternoclavicular joint together?",
+    options: [
+      "Anterior sternoclavicular, posterior sternoclavicular, interclavicular (across the top of the sternum), and costoclavicular (down to the first rib)",
+      "Anterior sternoclavicular, posterior sternoclavicular, coracoclavicular (down to the coracoid), and acromioclavicular (across the top of the shoulder)",
+      "Superior sternoclavicular, inferior sternoclavicular, interclavicular (down the midline of the sternum), and costoclavicular (across to the second rib)",
+      "Anterior sternoclavicular, posterior sternoclavicular, conoid (down to the coracoid process), and trapezoid (across to the acromion)"
+    ],
+    correct: 0,
+    exp: "<strong>Front, back, across, down.</strong> The anterior and posterior sternoclavicular ligaments reinforce the capsule, the interclavicular ligament runs across the top of the sternum from one clavicle to the other, and the costoclavicular ligament runs down to the first rib, anchored at the costoclavicular impression on the underside of the sternal end."
+  },
+  {
+    tag: "Dislocation",
+    q: "Which statement about dislocation of the sternoclavicular joint is correct?",
+    options: [
+      "The anterior sternoclavicular ligament is the strongest, so the joint almost never dislocates; when it does, posterior dislocations are the more common type and cause little trouble for the airway or the vessels",
+      "The interclavicular ligament is the strongest, so the joint rarely dislocates; anterior dislocations are less common, and the main risk is to the subclavian vessels beneath the shaft of the bone",
+      "The costoclavicular ligament is the strongest, so the joint rarely dislocates; anterior dislocations are more common, but posterior ones matter more as the trachea, oesophagus and great vessels lie behind",
+      "The costoclavicular ligament is the weakest, so the joint often dislocates; posterior dislocations are more common, and the main risk is to the brachial plexus beneath the clavicle"
+    ],
+    correct: 2,
+    exp: "<strong>Strongest ligament, rare injury, dangerous direction.</strong> The costoclavicular ligament is the strongest of the four. Anterior dislocations are more common, but a posterior dislocation can compress the trachea, oesophagus or great vessels and may need urgent management."
+  },
+  {
+    tag: "Sterno-muscles",
+    q: "Which two muscles take origin from the sternal end of the clavicle?",
+    options: [
+      "Sternocleidomastoid from the posterior surface of the medial end, and sternohyoid from the upper surface of the medial third, both running up to the mastoid process of the skull",
+      "Sternocleidomastoid (clavicular head) from the upper surface of the medial third, and sternohyoid from the posterior surface of the medial end, running up to the hyoid bone",
+      "Pectoralis major from the upper surface of the medial third, and sternothyroid from the posterior surface of the medial end, running up to the thyroid cartilage of the larynx",
+      "Sternocleidomastoid from the anterior surface of the medial half, and subclavius from the inferior surface of the medial end, running down to the first rib"
+    ],
+    correct: 1,
+    exp: "<strong>Sterno-muscles at the sternal end.</strong> Sternocleidomastoid is a map: sterno, the sternum; cleido, the clavicle; mastoid, the mastoid process. Sternohyoid runs from the posterior surface of the medial end up to the hyoid bone as a slim strap. Apart from that, the posterior surface of the clavicle is smooth and bare."
+  },
+  {
+    tag: "The shaft",
+    q: "Which description of the shaft of the clavicle is correct?",
+    options: [
+      "The upper surface is smooth and subcutaneous; pectoralis major takes origin from the front of the medial half; the subclavian groove on the underside of the middle third receives subclavius",
+      "The upper surface is rough and ridged; pectoralis major takes origin from the back of the lateral half; the subclavian groove on the upper surface of the middle third receives subclavius",
+      "The upper surface is smooth and subcutaneous; subclavius takes origin from the front of the medial half; the subclavian groove on the underside of the middle third receives pectoralis major",
+      "The upper surface is smooth and subcutaneous; pectoralis major takes origin from the front of the lateral half; the subclavian groove on the underside of the lateral third receives subclavius"
+    ],
+    correct: 0,
+    exp: "<strong>Top smooth, front pec major, underside subclavius.</strong> The clavicular head of pectoralis major arises from the anterior surface of the medial half. Subclavius inserts in the subclavian groove (sub, under; clavius, clavicle), running down and in to the first rib. Behind and below the middle third, the subclavian vessels and brachial plexus pass beneath the bone."
+  },
+  {
+    tag: "The acromioclavicular joint",
+    q: "Which description of the acromioclavicular joint and its stabilisers is correct?",
+    options: [
+      "A saddle joint with a tight capsule that alone holds the clavicle to the acromion, found at the high point of the shoulder; the coracoclavicular ligaments only guard against small horizontal slips",
+      "A ball-and-socket joint with a thick, strong capsule; the coracoclavicular ligaments run from the coracoid to the top of the acromion and stabilise it horizontally, at the high point of the shoulder",
+      "A plane synovial joint with a thick capsule that keeps it stable; the coracoclavicular ligaments run from the coracoid to the underside of the clavicle and control small horizontal slips, at the high point of the shoulder",
+      "A plane synovial joint with a thin, slightly loose capsule; the capsule and AC ligament control small horizontal slips, while the coracoclavicular ligaments hold the vertical line"
+    ],
+    correct: 3,
+    exp: "<strong>The capsule isn't what keeps it together.</strong> The small, flat joint sits at the top of the shoulder, between the oval facet on the tip of the clavicle and the acromion. The real stabilisers are the coracoclavicular ligaments, which suspend the scapula, and with it the whole upper limb, from the clavicle. The joint still lets the scapula rotate a little beneath the clavicle as the arm goes overhead."
+  },
+  {
+    tag: "Conoid and trapezoid",
+    q: "Which description of the two coracoclavicular ligaments and their marks on the clavicle is correct?",
+    options: [
+      "Conoid is flat and four-sided, lies more horizontally, and attaches to the trapezoid line; trapezoid is cone-shaped and near-vertical, attaching to the conoid tubercle near the front",
+      "Both are cone-shaped, near-vertical ligaments attaching side by side to the conoid tubercle; the trapezoid line is a ridge on the superior surface of the acromial end",
+      "Conoid is cone-shaped and near-vertical, to the conoid tubercle near the back; trapezoid is a flat four-sided sheet, more horizontal, to the trapezoid line just lateral to it",
+      "Conoid is cone-shaped and near-vertical, to the conoid tubercle near the front; trapezoid is a flat sheet, more horizontal, to the trapezoid line just medial to it"
+    ],
+    correct: 2,
+    exp: "<strong>Medial to lateral is alphabetical: conoid, then trapezoid.</strong> C before T. The shapes match the names: a cone, and a trapezoid. Both marks sit side by side on the underside of the lateral end."
+  },
+  {
+    tag: "Two edges",
+    q: "Which muscles attach to the two edges of the lateral third of the clavicle?",
+    options: [
+      "Deltoid takes origin from the thin anterior border and trapezius inserts on the posterior border: deltoid in front, trapezius behind, D before T",
+      "Trapezius takes origin from the thin anterior border and deltoid inserts on the posterior border: trapezius in front, deltoid behind, T before D",
+      "Deltoid takes origin from the thin posterior border and trapezius inserts on the anterior border: deltoid behind, trapezius in front, D after T",
+      "Deltoid and trapezius both insert on the anterior border, while pectoralis major takes origin from the posterior border of the lateral third"
+    ],
+    correct: 0,
+    exp: "<strong>Deltoid in front, trapezius behind.</strong> D before T, front before back. The deltoid takes origin here; the trapezius inserts here.."
+  },
+  {
+    tag: "The broken clavicle",
+    q: "Where does the clavicle usually break, and what does the muscle map predict about the fragments?",
+    options: [
+      "At the sternal end; the medial piece is pulled down by pectoralis major while the lateral piece is lifted by the deltoid and trapezius: neck drops, arm lifts, a pattern seen after a fall onto the shoulder",
+      "At the acromial end; sternocleidomastoid lifts the lateral piece while the weight of the arm pulls the medial piece down and out: neck lifts, arm drops, a pattern seen after a fall onto the shoulder",
+      "In the middle third, at the junction of the two curves; trapezius lifts the lateral piece while pectoralis major pulls the medial piece down and in: arm lifts, neck drops, a pattern seen after a fall onto the shoulder",
+      "In the middle third, at the junction of the two curves; sternocleidomastoid lifts the medial piece, while the arm's weight and pectoralis major pull the lateral piece down and in: neck lifts, arm drops"
+    ],
+    correct: 3,
+    exp: "<strong>Neck lifts, arm drops.</strong> The junction of the two curves is the thinnest part of the bone, so it breaks there most often. Sternocleidomastoid lifts the medial piece up, while the weight of the arm and pectoralis major pull the lateral piece down and in."
+  },
+  {
+    tag: "Separated or dislocated",
+    q: "Which statement correctly distinguishes a separated shoulder from a dislocated shoulder?",
+    options: [
+      "A separated shoulder is a glenohumeral dislocation after a fall onto the shoulder, and the clavicle truly rises as the scapula stays fixed; a dislocated shoulder is a torn acromioclavicular joint",
+      "A separated shoulder is a tear of the sternoclavicular joint after a fall onto the hand; a dislocated shoulder is a tear of the coracoclavicular ligaments after a fall onto the shoulder",
+      "A separated shoulder is an acromioclavicular injury with torn coracoclavicular ligaments, so the shoulder falls and the clavicle looks high; a dislocated shoulder is the glenohumeral joint",
+      "A separated shoulder is an acromioclavicular injury in which the clavicle truly rises while the shoulder stays fixed; a dislocated shoulder is the same injury at the sternoclavicular joint, the ball and socket"
+    ],
+    correct: 2,
+    exp: "<strong>Separated is the AC joint. Dislocated is the glenohumeral joint, the ball and socket.</strong> Fall onto the point of your shoulder and the coracoclavicular ligaments can tear. It looks as though the clavicle has risen, but really the shoulder has fallen."
+  },
+  {
+    tag: "The six muscles",
+    q: "Which grouping of the six muscles that attach to the clavicle is correct?",
+    options: [
+      "Sternal end: sternocleidomastoid and pectoralis major; shaft: sternohyoid and subclavius; acromial end: deltoid and trapezius",
+      "Sternal end: sternocleidomastoid and sternohyoid; shaft: pectoralis major and subclavius; acromial end: deltoid and trapezius",
+      "Sternal end: sternocleidomastoid and subclavius; shaft: pectoralis major and sternohyoid; acromial end: deltoid and trapezius",
+      "Sternal end: sternocleidomastoid and sternohyoid; shaft: deltoid and subclavius; acromial end: pectoralis major and trapezius"
+    ],
+    correct: 1,
+    exp: "<strong>One key, six muscles, two joints.</strong> Two at each region: sternocleidomastoid and sternohyoid at the sternal end, pectoralis major and subclavius along the shaft, deltoid and trapezius at the acromial end. The joints are the sternoclavicular at one end and the acromioclavicular at the other."
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let answered = new Array(questions.length).fill(false);
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('question-tag').textContent = q.tag;
+  document.getElementById('question-text').innerHTML = q.q;
+  document.getElementById('progress-label').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+  const letters = ['A','B','C','D'];
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    if (answered[current]) {
+      btn.classList.add('disabled');
+      if (i === q.correct) btn.classList.add('reveal-correct');
+      if (i === answers[current] && i !== q.correct) btn.classList.add('wrong');
+      if (i === answers[current] && i === q.correct) { btn.classList.remove('reveal-correct'); btn.classList.add('correct'); }
+    }
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${text}</span>`;
+    btn.onclick = () => selectOption(i);
+    opts.appendChild(btn);
+  });
+  const exp = document.getElementById('explanation');
+  if (answered[current]) {
+    exp.style.display = 'block';
+    exp.className = 'explanation' + (answers[current] === q.correct ? '' : ' wrong-exp');
+    exp.innerHTML = q.exp;
+  } else { exp.style.display = 'none'; }
+  document.getElementById('btn-prev').disabled = current === 0;
+  const nextBtn = document.getElementById('btn-next');
+  if (current === questions.length - 1) { nextBtn.textContent = answered[current] ? 'See results →' : 'Next →'; nextBtn.disabled = !answered[current]; }
+  else { nextBtn.textContent = 'Next →'; nextBtn.disabled = !answered[current]; }
+}
+
+function selectOption(i) {
+  if (answered[current]) return;
+  answers[current] = i;
+  answered[current] = true;
+  const q = questions[current];
+  document.querySelectorAll('.option').forEach((btn, idx) => {
+    btn.classList.add('disabled');
+    if (idx === q.correct) btn.classList.add('reveal-correct');
+    if (idx === i && i !== q.correct) btn.classList.add('wrong');
+    if (idx === i && i === q.correct) { btn.classList.remove('reveal-correct'); btn.classList.add('correct'); }
+  });
+  const exp = document.getElementById('explanation');
+  exp.style.display = 'block';
+  exp.className = 'explanation' + (i === q.correct ? '' : ' wrong-exp');
+  exp.innerHTML = q.exp;
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.disabled = false;
+  if (current === questions.length - 1) nextBtn.textContent = 'See results →';
+}
+
+function nextQ() {
+  if (current === questions.length - 1) { showResults(); return; }
+  current++; renderQuestion();
+}
+function prevQ() { if (current === 0) return; current--; renderQuestion(); }
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('results-section').style.display = 'block';
+  const score = answers.filter((a, i) => a === questions[i].correct).length;
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('score-label').textContent = `${pct}% correct`;
+  let msg, skull;
+  if (pct === 100) { msg = "Perfect score. One key, one S-curve, six muscles, two joints, and every landmark in its place. Max would call this the expected outcome."; skull = "💀🏆"; }
+  else if (pct >= 75) { msg = "Strong result. Review the questions you missed, find the matching landmark or ligament, then retake. Front, back, across, down and neck lifts, arm drops, and the rest follows."; skull = "💀✓"; }
+  else if (pct >= 50) { msg = "Good foundation. Go back to the parts you missed and re-watch, then retake immediately. Run a finger along the bone from sternum to shoulder and name what you feel at each stop."; skull = "💀"; }
+  else { msg = "Re-watch the full video. One key, two joints, and a muscle on every side are worth rebuilding before you move on."; skull = "💀"; }
+  document.getElementById('results-skull').textContent = skull;
+  document.getElementById('score-msg').textContent = msg;
+  const rows = document.getElementById('result-rows');
+  rows.innerHTML = '';
+  questions.forEach((q, i) => {
+    const correct = answers[i] === q.correct;
+    const div = document.createElement('div');
+    div.className = 'result-row';
+    const qText = q.q.replace(/<[^>]+>/g, '');
+    const shortQ = qText.length > 80 ? qText.slice(0, 80) + '…' : qText;
+    const correctText = q.options[q.correct];
+    const shortA = correctText.length > 70 ? correctText.slice(0, 70) + '…' : correctText;
+    div.innerHTML = `<div class="result-icon">${correct ? '✓' : '✗'}</div><div><div class="result-q">${shortQ}</div><div class="result-a ${correct ? 'correct-a' : ''}">${correct ? 'Correct' : 'Correct answer: ' + shortA}</div></div>`;
+    rows.appendChild(div);
+  });
+}
+
+function restartQuiz() {
+  current = 0; answers = new Array(questions.length).fill(null); answered = new Array(questions.length).fill(false);
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+}
+renderQuestion();
+</script>
+</body>
+</html>
